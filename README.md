@@ -31,7 +31,7 @@ It never starts without you, and it never calls a task done on a red build.
 Drop the skill into your agent's skills directory:
 
 ```bash
-git clone https://github.com/<you>/grill.git ~/.claude/skills/grill
+git clone https://github.com/serhatakalin/grill.git ~/.claude/skills/grill
 ```
 
 Or copy a single file — `SKILL.md` is the whole skill:
@@ -39,7 +39,7 @@ Or copy a single file — `SKILL.md` is the whole skill:
 ```bash
 mkdir -p ~/.claude/skills/grill
 curl -o ~/.claude/skills/grill/SKILL.md \
-  https://raw.githubusercontent.com/<you>/grill/main/SKILL.md
+  https://raw.githubusercontent.com/serhatakalin/grill/main/SKILL.md
 ```
 
 Works in any agent that loads Markdown skills with YAML frontmatter.
