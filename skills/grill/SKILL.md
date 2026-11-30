@@ -1,6 +1,6 @@
 ---
 name: grill
-description: Use when the user wants to start development from their open GitHub issues - runs a pick-one, ship-one loop that reads issues, gathers context, confirms a plan, implements, builds, and pushes. Triggers on "/grill", "start grilling", "pick up issues", "what should I work on", "work through the backlog".
+description: The front door for issue-driven development - detects whether the work needs a spec, needs slicing into issues, or is ready to build, then enters that lane. Runs the pick-one, ship-one loop itself. Triggers on "/grill", "start grilling", "pick up issues", "what should I work on", "work through the backlog", "let us build this".
 ---
 
 # Grill
@@ -9,15 +9,56 @@ Turn the repo's open GitHub issues into a development loop: **list → pick → 
 
 One issue at a time. The user chooses what to work on and approves the plan. You do the rest.
 
-This is the last of three lanes. If the work isn't written down yet, it starts upstream:
-`spec` (idea → spec) → `issues` (spec → GitHub issues) → **`grill`** (issues → shipped).
+**Grill is the front door.** It is both the router for a three-lane pipeline and the lane that
+does the shipping. You type `/grill` and nothing else — it works out where the work already is:
 
-## Before you start
+| | Lane | When grill routes here |
+| --- | --- | --- |
+| `01` | `spec` | there's an idea, but nothing written down |
+| `02` | `issues` | there's a spec, but no issues to work from |
+| `03` | **ship** | there are open issues — grill handles this one itself |
 
-Run these once per session:
+## 0. Find the lane
 
-- `git rev-parse --show-toplevel` — find the repo root. If it fails, tell the user grill needs a git repo and stop.
-- `gh auth status` — if it fails, tell the user to run `gh auth login` and stop. Do not try to work around it.
+Run the checks first:
+
+```bash
+git rev-parse --show-toplevel                     # must be a git repo
+gh auth status                                    # must be authenticated
+gh issue list --state open --limit 50 --json number,title,labels,assignees,url
+ls specs/*.md docs/specs/*.md 2>/dev/null         # or wherever the repo keeps planning docs
+```
+
+Then route:
+
+- **Open issues exist** → lane 03. Stay in this file, continue at step 1.
+- **No open issues, but a spec exists** → lane 02. Hand the spec to the `issues` skill.
+- **Neither** → lane 01. Hand to the `spec` skill.
+- **The user's message already carries the idea** (`/grill dark mode flashes white`) → skip detection, go straight to lane 01 with that idea.
+
+Always say which lane you picked and why, and let the user override before you start:
+
+```
+○ owner/repo · branch main
+
+  open issues   0
+  specs/        1   specs/token-refresh.md
+
+→ lane 02 · there's a spec, but nothing sliced from it yet
+
+? Run /issues on specs/token-refresh.md?
+  (y · or jump: 1 spec, 3 ship)
+```
+
+Routing is a suggestion, not a decision. **Never enter a lane the user hasn't confirmed** — except lane 03, where the issue list is itself the prompt.
+
+If a lane's skill isn't installed, say so plainly and offer to do that lane's work inline from the conversation instead.
+
+---
+
+# Lane 03 · ship
+
+The rest of this file is the shipping lane: open issues in, pushed commits out.
 
 ## 1. List the issues
 
@@ -48,23 +89,8 @@ Render the list as a table. Keep titles on one line; truncate past ~60 character
 
 **Stop here and wait.** Never auto-start an issue, even when only one is open.
 
-### When the backlog is empty
-
-Don't stop at "no open issues" — that's an upstream problem, so route to the lane that fixes it:
-
-```
-○ owner/repo · no open issues
-
-  Nothing to grill. Where do you want to start?
-
-  1.  /spec     you have an idea, not a spec yet
-  2.  /issues   you have a spec, but no issues
-  3.  —         look at recently closed issues instead
-
-? Which one?
-```
-
-If those skills aren't installed, say so plainly and offer to work from a description in the conversation instead.
+If the list came back empty after you already routed here, go back to step 0 — the backlog changed
+underneath you.
 
 ## 2. Read the issue
 
@@ -145,6 +171,7 @@ Then report the result and offer the next one:
 ## Rules
 
 - **Never auto-start.** The user picks the issue and approves the plan.
+- **Never auto-route.** Announce the lane you detected; wait for confirmation before leaving this file.
 - **Never close or comment on an issue** without explicit approval.
 - **Never skip the build.** A green build is the definition of done.
 - **Never widen the scope.** Unrelated problems you spot get mentioned, not fixed.

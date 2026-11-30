@@ -16,22 +16,30 @@ Write the spec. Slice it into issues. Ship them one at a time.
 
 ![the three lanes](assets/pipeline.svg)
 
-## The lanes
+## Start here
 
-| | Lane | Takes | Gives back |
-| --- | --- | --- | --- |
-| `01` | **`/spec`** | a rough idea | a one-page spec you could build from |
-| `02` | **`/issues`** | that spec | vertical-slice GitHub issues, opened with `gh` |
-| `03` | **`/grill`** | those issues | reviewed, built, committed, pushed code |
+```
+/grill
+```
 
-Each lane stands alone. Already have issues? Go straight to `/grill`. Already have a spec? Start at `/issues`.
-Starting from nothing? Run all three.
+That's the only command worth remembering. Grill reads the repo, works out how far along the work
+already is, and enters the lane that fits — then tells you which one it picked, so you can override it.
 
-## grill, the shipping lane
+| | Lane | Takes | Gives back | Grill routes here when |
+| --- | --- | --- | --- | --- |
+| `01` | **`/spec`** | a rough idea | a one-page spec you could build from | nothing is written down yet |
+| `02` | **`/issues`** | that spec | vertical-slice GitHub issues, opened with `gh` | a spec exists, but no issues |
+| `03` | **ship** | those issues | reviewed, built, committed, pushed code | there are open issues |
+
+Lane 03 is grill itself — the shipping loop lives in the same skill as the front door.
+
+Every lane is also directly callable. Already have a spec? `/issues`. Know you want to write one? `/spec`.
+
+## The shipping lane
 
 ![grill in action](assets/demo.svg)
 
-Picking the next thing to work on is its own kind of work. `/grill` collapses that: it reads your open
+Picking the next thing to work on is its own kind of work. Lane 03 collapses that: it reads your open
 issues, ranks them, and hands you a numbered list. You pick a number — it does the reading, the plan,
 the code, the build, and the push, then comes back for the next one.
 
@@ -56,11 +64,27 @@ Works in any agent that loads Markdown skills with YAML frontmatter.
 
 ## Use
 
+Hand grill an idea and it starts at lane 01:
+
 ```
-/spec    dark mode keeps flashing white on first paint
-/issues
+/grill  dark mode keeps flashing white on first paint
+```
+
+Or call it bare and let it find you:
+
+```
 /grill
+
+  open issues   0
+  specs/        1   specs/dark-mode.md
+
+→ lane 02 · there's a spec, but nothing sliced from it yet
+
+? Run /issues on specs/dark-mode.md?
+  (y · or jump: 1 spec, 3 ship)
 ```
+
+Once issues exist, the same command drops you straight into the shipping loop:
 
 ```
 ✔ owner/repo · 4 open issues · branch main
