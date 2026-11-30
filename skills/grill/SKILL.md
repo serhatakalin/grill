@@ -9,6 +9,9 @@ Turn the repo's open GitHub issues into a development loop: **list → pick → 
 
 One issue at a time. The user chooses what to work on and approves the plan. You do the rest.
 
+This is the last of three lanes. If the work isn't written down yet, it starts upstream:
+`spec` (idea → spec) → `issues` (spec → GitHub issues) → **`grill`** (issues → shipped).
+
 ## Before you start
 
 Run these once per session:
@@ -45,7 +48,23 @@ Render the list as a table. Keep titles on one line; truncate past ~60 character
 
 **Stop here and wait.** Never auto-start an issue, even when only one is open.
 
-If there are no open issues, say so and offer to look at recently closed ones or open a new issue instead.
+### When the backlog is empty
+
+Don't stop at "no open issues" — that's an upstream problem, so route to the lane that fixes it:
+
+```
+○ owner/repo · no open issues
+
+  Nothing to grill. Where do you want to start?
+
+  1.  /spec     you have an idea, not a spec yet
+  2.  /issues   you have a spec, but no issues
+  3.  —         look at recently closed issues instead
+
+? Which one?
+```
+
+If those skills aren't installed, say so plainly and offer to work from a description in the conversation instead.
 
 ## 2. Read the issue
 

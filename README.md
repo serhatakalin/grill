@@ -2,11 +2,11 @@
 
 # 🔥 grill
 
-**An agent skill that turns your open GitHub issues into a development loop.**
+**Three agent skills that take a feature from one sentence to a pushed commit.**
 
-One issue at a time — listed, picked, understood, built, and pushed.
+Write the spec. Slice it into issues. Ship them one at a time.
 
-<a href="#install"><img alt="Install" src="https://img.shields.io/badge/install-30_seconds-d29922?style=flat-square"></a>
+<img alt="Three skills" src="https://img.shields.io/badge/skills-3_lanes-bc8cff?style=flat-square">
 <img alt="Requires gh" src="https://img.shields.io/badge/requires-gh_cli-58a6ff?style=flat-square">
 <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-3fb950?style=flat-square">
 
@@ -14,43 +14,53 @@ One issue at a time — listed, picked, understood, built, and pushed.
 
 <br>
 
+![the three lanes](assets/pipeline.svg)
+
+## The lanes
+
+| | Lane | Takes | Gives back |
+| --- | --- | --- | --- |
+| `01` | **`/spec`** | a rough idea | a one-page spec you could build from |
+| `02` | **`/issues`** | that spec | vertical-slice GitHub issues, opened with `gh` |
+| `03` | **`/grill`** | those issues | reviewed, built, committed, pushed code |
+
+Each lane stands alone. Already have issues? Go straight to `/grill`. Already have a spec? Start at `/issues`.
+Starting from nothing? Run all three.
+
+## grill, the shipping lane
+
 ![grill in action](assets/demo.svg)
 
-## Why
-
-Picking the next thing to work on is its own kind of work. `grill` collapses that:
-it reads your open issues, ranks them, and hands you a numbered list. You pick a number —
-it does the reading, the plan, the code, the build, and the push, then comes back for the next one.
-
-It never starts without you, and it never calls a task done on a red build.
+Picking the next thing to work on is its own kind of work. `/grill` collapses that: it reads your open
+issues, ranks them, and hands you a numbered list. You pick a number — it does the reading, the plan,
+the code, the build, and the push, then comes back for the next one.
 
 ![the loop](assets/loop.svg)
 
 ## Install
 
-Drop the skill into your agent's skills directory:
-
 ```bash
-git clone https://github.com/serhatakalin/grill.git ~/.claude/skills/grill
+git clone https://github.com/serhatakalin/grill.git ~/src/grill
+ln -s ~/src/grill/skills/* ~/.claude/skills/
 ```
 
-Or copy a single file — `SKILL.md` is the whole skill:
+Symlinking means `git pull` updates all three. To copy instead of link:
 
 ```bash
-mkdir -p ~/.claude/skills/grill
-curl -o ~/.claude/skills/grill/SKILL.md \
-  https://raw.githubusercontent.com/serhatakalin/grill/main/SKILL.md
+cp -R ~/src/grill/skills/* ~/.claude/skills/
 ```
+
+Only want the shipping lane? Each skill is one self-contained file — take `skills/grill/SKILL.md` alone.
 
 Works in any agent that loads Markdown skills with YAML frontmatter.
 
 ## Use
 
 ```
+/spec    dark mode keeps flashing white on first paint
+/issues
 /grill
 ```
-
-Or just say *"pick up issues and start working."*
 
 ```
 ✔ owner/repo · 4 open issues · branch main
@@ -63,13 +73,14 @@ Or just say *"pick up issues and start working."*
 ? Which issue do you want to work on?
 ```
 
-## What it won't do
+## What they won't do
 
 | | |
 | --- | --- |
-| **Auto-start an issue** | You pick the number. Always. |
+| **Start without you** | You pick the issue. You approve the spec, the slices, and the plan. |
 | **Skip the build** | Green build or it isn't done. |
-| **Close or comment on issues** | Not without you saying so. |
+| **Invent requirements** | Unknowns land in *Open questions*, not in silent decisions. |
+| **Invent labels** | `/issues` uses the labels your repo already has. |
 | **Widen the scope** | Unrelated bugs get mentioned, not fixed. |
 
 ## Requirements
@@ -79,10 +90,11 @@ Or just say *"pick up issues and start working."*
 
 ## Configure
 
-`grill` reads the repo, not a config file. Two things shape its behaviour:
+No config file — the skills read your repo:
 
-- **Priority labels** — `P0`, `critical`, `urgent`, `high`, and `bug` float to the top of the list.
-- **Build command** — auto-detected from `package.json`, `Makefile`, `Package.swift`, `Cargo.toml`, `go.mod`, and friends. If yours is unusual, it asks once and remembers for the session.
+- **Priority labels.** `P0`, `critical`, `urgent`, `high`, and `bug` float to the top of grill's list.
+- **Build command.** Auto-detected from `package.json`, `Makefile`, `Package.swift`, `Cargo.toml`, `go.mod`, and friends. If yours is unusual, grill asks once and remembers for the session.
+- **Issue labels and templates.** Read from `gh label list` and `.github/ISSUE_TEMPLATE/`.
 
 ## License
 
